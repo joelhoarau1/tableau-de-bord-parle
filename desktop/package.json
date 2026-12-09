@@ -1,7 +1,7 @@
 {
   "name": "tableau-de-bord-parle",
   "productName": "Tableau de bord PARLE",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Pilotage des Parcours Adaptés et Renforcés de Langues (PARLE) dans une école primaire du réseau AEFE",
   "author": "Tableau de bord PARLE",
   "license": "UNLICENSED",
@@ -19,11 +19,24 @@
     "appId": "io.github.joelhoarau1.tableau-de-bord-parle",
     "productName": "Tableau de bord PARLE",
     "copyright": "Tableau de bord PARLE",
-    "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "app/**/*"],
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*"
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "artifactName": "Tableau-de-bord-PARLE-${version}-Windows.${ext}"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "Tableau-de-bord-PARLE-Windows.${ext}"
     },
     "nsis": {
       "oneClick": false,
@@ -31,16 +44,27 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "shortcutName": "Tableau de bord PARLE",
-      "installerLanguages": ["fr_FR"]
+      "installerLanguages": [
+        "fr_FR"
+      ]
     },
     "mac": {
-      "target": [{ "target": "dmg", "arch": ["universal"] }],
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "universal"
+          ]
+        }
+      ],
       "category": "public.app-category.education",
       "identity": "-",
       "hardenedRuntime": false,
       "gatekeeperAssess": false,
-      "artifactName": "Tableau-de-bord-PARLE-${version}-macOS.${ext}"
+      "artifactName": "Tableau-de-bord-PARLE-macOS.${ext}"
     },
-    "dmg": { "title": "Tableau de bord PARLE" }
+    "dmg": {
+      "title": "Tableau de bord PARLE"
+    }
   }
 }
