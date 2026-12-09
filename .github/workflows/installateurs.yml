@@ -1,0 +1,75 @@
+# Fabrique les installateurs Windows (.exe) et macOS (.dmg) à chaque modification de la page,
+# puis les dépose dans la page « Releases » du dépôt.
+name: Installateurs Windows et macOS
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - index.html
+      - icon-192.png
+      - icon-512.png
+      - desktop/**
+      - .github/workflows/installateurs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: installateurs
+  cancel-in-progress: true
+
+jobs:
+  fabrication:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - name: Copier la page dans l'application
+        shell: bash
+        run: |
+          mkdir -p desktop/app
+          cp index.html icon-192.png icon-512.png desktop/app/
+      - name: Fabriquer l'installateur
+        working-directory: desktop
+        shell: bash
+        run: |
+          npm ci
+          npx electron-builder --publish never
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installateur-${{ matrix.os }}
+          path: |
+            desktop/dist/*.exe
+            desktop/dist/*.dmg
+          if-no-files-found: error
+
+  publication:
+    needs: fabrication
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: sortie
+          merge-multiple: true
+      - name: Publier dans Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(node -p "require('./desktop/package.json').version")
+          ls -la sortie
+          if gh release view "v$V" >/dev/null 2>&1; then
+            gh release upload "v$V" sortie/* --clobber
+          else
+            gh release create "v$V" sortie/* --title "Tableau de bord PARLE $V" --notes-file desktop/NOTES.md --target "$GITHUB_SHA"
+          fi
