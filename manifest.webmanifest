@@ -1,0 +1,18 @@
+{
+  "id": "./",
+  "name": "Tableau de bord PARLE",
+  "short_name": "PARLE",
+  "description": "Pilotage des Parcours Adaptés et Renforcés de Langues (PARLE) dans une école primaire du réseau AEFE.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e2b78",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
