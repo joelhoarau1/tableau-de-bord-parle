@@ -25,7 +25,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # macOS : machine Intel, car les machines Apple Silicon de GitHub sont souvent saturées.
+        # L'installateur produit est universel (Intel et Apple Silicon).
+        os: [windows-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -52,24 +54,16 @@ jobs:
             desktop/dist/*.exe
             desktop/dist/*.dmg
           if-no-files-found: error
-
-  publication:
-    needs: fabrication
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          path: sortie
-          merge-multiple: true
+      # Chaque système publie son fichier dès qu'il est prêt, sans attendre l'autre.
       - name: Publier dans Releases
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           V=$(node -p "require('./desktop/package.json').version")
-          ls -la sortie
-          if gh release view "v$V" >/dev/null 2>&1; then
-            gh release upload "v$V" sortie/* --clobber
-          else
-            gh release create "v$V" sortie/* --title "Tableau de bord PARLE $V" --notes-file desktop/NOTES.md --target "$GITHUB_SHA"
+          if ! gh release view "v$V" >/dev/null 2>&1; then
+            gh release create "v$V" --title "Tableau de bord PARLE $V" --notes-file desktop/NOTES.md --target "$GITHUB_SHA" || sleep 10
           fi
+          shopt -s nullglob
+          fichiers=(desktop/dist/*.exe desktop/dist/*.dmg)
+          gh release upload "v$V" "${fichiers[@]}" --clobber
